@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Super Smash Kheys (prototype)
 // @namespace    smash-kheys
-// @version      1.0.4
+// @version      1.0.5
 // @description  Jeu de combat de plateforme avec les kheys du forum : versus, histoire, et mode en ligne (1v1, mêlée à 4, tournois, l'appart des kheys).
 // @match        https://www.jeuxvideo.com/forums/*
 // @require      https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js
@@ -19309,7 +19309,7 @@
   //  fond d'écran) sont faites à la demande, puis gardées dans le navigateur (IndexedDB) pour les
   //  lancements suivants. Le cache change avec la version du script.
   // =====================================================================
-  const SSK_VER = '1.0.4';
+  const SSK_VER = '1.0.5';
   const ICACHE = { mem: new Map(), db: null, queue: new Map(), timer: 0, ready: false };
   function idbOpen() {
     return new Promise((res) => {
@@ -19585,7 +19585,7 @@
   //  La ville est construite loin de l'appart, dans la même scène (x autour de 600, voir mod_world).
   // =====================================================================
   const CITY_CSS = `
-  .sk-city-money{position:absolute;left:18px;top:122px;display:none;padding:6px 14px;border-radius:12px;background:rgba(5,6,20,.82);border:3px solid #000;box-shadow:inset 0 0 0 2px #ffd979;font-size:20px;font-style:italic;color:#ffd979;letter-spacing:.04em;pointer-events:none}
+  .sk-city-money{position:absolute;left:18px;top:150px;display:none;padding:6px 14px;border-radius:12px;background:rgba(5,6,20,.82);border:3px solid #000;box-shadow:inset 0 0 0 2px #ffd979;font-size:20px;font-style:italic;color:#ffd979;letter-spacing:.04em;pointer-events:none}
   .sk-city-money small{font-size:11px;color:#c8d2f0;margin-left:6px;font-style:normal}
   .sk-city-inv{position:absolute;right:18px;bottom:44px;display:flex;gap:6px;pointer-events:auto}
   .sk-city-inv div{padding:6px 10px;border-radius:10px;background:rgba(5,6,20,.82);border:2px solid rgba(255,255,255,.2);font-size:14px;cursor:pointer;white-space:nowrap}
@@ -22405,7 +22405,7 @@
   //  Plus le job de caissier au Khey Mart et le carnet de missions (touche M / bouton).
   // ---------------------------------------------------------------------
   const QUEST_CSS = `
-  .sk-qbtn{position:absolute;left:18px;top:168px;display:none;padding:6px 14px;border-radius:12px;background:rgba(5,6,20,.85);border:3px solid #000;box-shadow:inset 0 0 0 2px #5ad1ff;font-size:15px;font-style:italic;color:#fff;cursor:pointer;pointer-events:auto;z-index:4}
+  .sk-qbtn{position:absolute;left:18px;top:200px;display:none;padding:6px 14px;border-radius:12px;background:rgba(5,6,20,.85);border:3px solid #000;box-shadow:inset 0 0 0 2px #5ad1ff;font-size:15px;font-style:italic;color:#fff;cursor:pointer;pointer-events:auto;z-index:4}
   .sk-qbtn kbd{font-size:10px;margin-left:6px}
   .sk-qpanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;flex-direction:column;gap:8px;width:min(560px,94vw);max-height:84vh;overflow:auto;padding:16px 18px;border-radius:18px;background:rgba(6,8,24,.95);border:3px solid #5ad1ff;z-index:6;pointer-events:auto}
   .sk-qpanel h3{margin:0;font-size:22px;font-style:italic;letter-spacing:.06em;color:#ffd23a}
@@ -26525,6 +26525,9 @@
   .sk-on-modes .sk-mm[data-act="ranked"]{grid-column:1/3;width:96%!important}
   .sk-on-modes .sk-mm b{font-size:clamp(17px,1.75vw,25px);white-space:nowrap}
   .sk-on-modes .sk-mm small{font-size:9px;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:94%}
+  .sk-on-modes .sk-mm[data-act="among"] b{font-size:clamp(14px,1.45vw,22px)}
+  .sk-on-modes .sk-mm[data-act="party"] b{display:block;max-width:84%}
+  .sk-on-modes .sk-mm[data-act="party"] b img{height:auto!important;max-height:28px;max-width:100%}
   .sk-touch .bT{right:80%;top:38%;width:19%;height:19%;background:radial-gradient(circle at 35% 30%,#ffb0e0,#c83a8a)}
   `;
   const V93UI = {
@@ -32410,7 +32413,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
         <button data-e="gong">🔔 Gong</button><button data-e="conf">🎊 Confettis</button>
         <button data-e="gather">🏯 Rassemblement au temple</button><button data-e="hymn">🎺 Hymne pour tous</button>
         <button data-e="fw">🎆 Feu d'artifice</button><button data-e="parade">🚩 Défilé des régiments</button>
-        <button data-e="photo">📸 Photo de groupe</button><button data-e="candles">🕯️ Levez vos bougies</button><button data-e="lant">🏮 Lâcher les lanternes</button><button data-e="dawn">🌅 L'aube rouge</button><button data-e="grace">⚖️ Gracier Isssoufle</button><button data-e="beer">🍺 Tournée générale</button><button data-e="tourney">🏆 Tournoi au stade</button><button data-e="onair">🔴 ON AIR studio</button></div>
+        <button data-e="photo">📸 Photo de groupe</button><button data-e="candles">🕯️ Levez vos bougies</button><button data-e="lant">🏮 Lâcher les lanternes</button><button data-e="dawn">🌅 L'aube rouge</button><button data-e="grace">⚖️ Gracier Isssoufle</button><button data-e="jail">🔒 Remettre Isssoufle en prison</button><button data-e="beer">🍺 Tournée générale</button><button data-e="tourney">🏆 Tournoi au stade</button><button data-e="onair">🔴 ON AIR studio</button></div>
         <input maxlength="140" placeholder="Un discours pour le peuple…"><button data-e="speech" style="width:100%">🎙️ PROCLAMER</button>
         <div class="g" style="margin-top:6px"><button data-e="memo">🪦 Graver au Mémorial</button><button data-e="podium">🥇 Podium du stade</button></div>
         <small style="display:block;color:#c8b8a8;margin-top:4px">Mémorial : « Pseudo | Jour 12 | épitaphe » · Podium : « 1er, 2e, 3e »</small>
@@ -32437,6 +32440,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
       const F = this.fe; if (!F || !v || F.seen.has(key)) return; F.seen.add(key);
       const now = NET.now ? NET.now() : Date.now(), age = now - (+v.t || 0);
       if (v.e === 'grace') { if (age < 3 * 3600e3 && this.vcGrace) this.vcGrace(+v.t || now); return; }
+      if (v.e === 'jail') { if (age < 3 * 3600e3 && this.vcJail) this.vcJail(+v.t || now); return; }
       if (age > 25000 || age < -60000) return;                                        // trop vieux : ignoré
       const by = String(v.by || 'Le Leader').slice(0, 20);
       if (v.e === 'gong') { SFX.gong && SFX.gong(); this.feBanner('LE LEADER SUPRÊME', `${by} frappe le gong !`, 3500); }
@@ -33042,6 +33046,13 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
       for (const g of this.vcGr.guards) g.root.visible = true;
       if (vcNow() - t0 < 30000 && this.fe) this.feBanner('⚖️ AMNISTIE', 'Le Leader Suprême gracie Isssoufle pour une nuit. Il arrive devant le temple !', 7000);
     },
+    // le Leader peut le renvoyer en cellule (par ex. après une amnistie par erreur)
+    vcJail(t) {
+      const G = this.vcGr; if (!G || t < G.t0) return;
+      if (t < G.arrive) G.end = t;                                                  // pas encore arrivé : retour direct en cellule
+      else if (t < G.back) { G.back = t; G.end = t + G.walk; }                      // les gardes le raccompagnent
+      if (vcNow() - t < 30000 && this.fe) this.feBanner('🔒 RETOUR EN CELLULE', 'Le Leader Suprême renvoie Isssoufle en prison.', 6000);
+    },
     vcBubble(txt) {
       const G = this.vcGr, B = G.bub; if (!B) return;
       const g = B.c.getContext('2d'), w = 512, h = 128; g.clearRect(0, 0, w, h);
@@ -33095,7 +33106,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
   // =====================================================================
   //  LA VILLE S'AGRANDIT (v0.99.4) : deux nouveaux quartiers reliés au centre par des portiques
   //  - LE FRONT DE MER (au sud) : fête foraine (grande roue, montagnes russes, autos tamponneuses),
-  //    plage, port (pêche, ferry pour Koh-Kheys), phare, Mémorial des Craqueurs
+  //    plage, port (pêche, ferry pour Koh-Kheys), phare, Mémorial des Coomeurs
   //  - LES HAUTS (au nord) : Stade des Kheys (écran géant, podium), stade d'athlétisme (courses en ligne)
   //    et ses vestiaires (on peut s'y embrasser, si l'autre accepte), Tour des Modos (infiltration),
   //    studio de Korochiku, quartier résidentiel (maisons à acheter et décorer)
@@ -33160,7 +33171,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
       // les icônes de la carte
       const I = this.miniIcons || (this.miniIcons = []);
       I.push(['🎡', X(-62), 112], ['🎢', X(-34), 100], ['🚗', X(-80), 92], ['🏖️', X(30), 150], ['⚓', X(13), 175], ['⛴️', X(22), 196], ['🗼', X(72), 178], ['🪦', X(67), 108], ['🏟️', X(-65), -139], ['🏃', X(42), -139], ['🚿', X(78), -111], ['🗼', X(-23), -153], ['🎙️', X(-20), -122], ['🏘️', X(-49), -90], ['🏘️', X(49), -90]);
-      if (typeof MAP_NAMES !== 'undefined') Object.assign(MAP_NAMES, { '🎡': 'Grande roue', '🎢': 'Montagnes russes', '🚗': 'Autos tamponneuses', '🏖️': 'La plage', '⚓': 'Le port', '⛴️': 'Ferry pour Koh-Kheys', '🪦': 'Mémorial des Craqueurs', '🏟️': 'Stade des Kheys', '🏃': 'Stade d\'athlétisme', '🚿': 'Vestiaires', '🎙️': 'Studio de Korochiku', '🏘️': 'Quartier résidentiel' });
+      if (typeof MAP_NAMES !== 'undefined') Object.assign(MAP_NAMES, { '🎡': 'Grande roue', '🎢': 'Montagnes russes', '🚗': 'Autos tamponneuses', '🏖️': 'La plage', '⚓': 'Le port', '⛴️': 'Ferry pour Koh-Kheys', '🪦': 'Mémorial des Coomeurs', '🏟️': 'Stade des Kheys', '🏃': 'Stade d\'athlétisme', '🚿': 'Vestiaires', '🎙️': 'Studio de Korochiku', '🏘️': 'Quartier résidentiel' });
       if (typeof MAP_HALLS !== 'undefined') Object.assign(MAP_HALLS, { tour: 'Tour des Modos', studio: 'Studio de Korochiku', vest: 'Vestiaires du stade' });
       // les données partagées
       if (NET.uid && NET.ref) {
@@ -33261,16 +33272,46 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
         const roof = new T.Mesh(new T.ConeGeometry(1.4, 1.4, 12), K.lam(0x2a2a2a)); roof.position.y = 22.8; g.add(roof);
         const beam = new T.Mesh(new T.ConeGeometry(4, 40, 16, 1, true), new T.MeshBasicMaterial({ color: 0xfff2b0, transparent: true, opacity: 0.08, side: T.DoubleSide, depthWrite: false })); beam.rotation.z = Math.PI / 2; beam.position.set(20, 21.3, 0); const piv = new T.Group(); piv.position.y = 0; piv.add(beam); g.add(piv); E.anim.push({ beam: piv });
       }
-      // --- le Mémorial des Craqueurs
+      // --- le Mémorial des Coomeurs
       {
         const u0 = 46, u1 = 88, v0 = 86, v1 = 134;
-        for (let u = u0; u <= u1; u += 1.2) { B(0x1a1a1e).put(new T.BoxGeometry(0.08, 1.6, 0.08), X(u), 0.8, v0); B(0x1a1a1e).put(new T.BoxGeometry(0.08, 1.6, 0.08), X(u), 0.8, v1); }
-        for (let v = v0; v <= v1; v += 1.2) { B(0x1a1a1e).put(new T.BoxGeometry(0.08, 1.6, 0.08), X(u0), 0.8, v); if (v > 104 && v < 112) continue; B(0x1a1a1e).put(new T.BoxGeometry(0.08, 1.6, 0.08), X(u1), 0.8, v); }
-        for (const v of [v0, v1]) B(0x1a1a1e).put(new T.BoxGeometry(u1 - u0, 0.08, 0.08), X((u0 + u1) / 2), 1.5, v);
+        // la grille en fer forgé sur un muret de pierre (ouverte aux deux portails, rien devant l'entrée)
+        const gap = (v) => v > 103.6 && v < 112.4;
+        const stoneW = 0x6e6a62, iron = 0x16161a, gold = 0xc8a040;
+        for (const v of [v0, v1]) { B(stoneW).put(new T.BoxGeometry(u1 - u0 + 0.4, 0.45, 0.4), X((u0 + u1) / 2), 0.22, v); B(0x8a857a).put(new T.BoxGeometry(u1 - u0 + 0.5, 0.08, 0.5), X((u0 + u1) / 2), 0.48, v); for (const y of [0.85, 1.75]) B(iron).put(new T.BoxGeometry(u1 - u0, 0.06, 0.06), X((u0 + u1) / 2), y, v); }
+        for (const u of [u0, u1]) for (const [a, b] of [[v0, 103.6], [112.4, v1]]) { const L = b - a, c = (a + b) / 2; B(stoneW).put(new T.BoxGeometry(0.4, 0.45, L), X(u), 0.22, c); B(0x8a857a).put(new T.BoxGeometry(0.5, 0.08, L), X(u), 0.48, c); for (const y of [0.85, 1.75]) B(iron).put(new T.BoxGeometry(0.06, 0.06, L), X(u), y, c); }
+        const bar = (x, z) => { B(iron).put(new T.BoxGeometry(0.06, 1.55, 0.06), x, 1.27, z); B(gold).put(new T.ConeGeometry(0.06, 0.18, 4), x, 2.12, z); };
+        for (let u = u0; u <= u1 + 0.01; u += 0.6) { bar(X(u), v0); bar(X(u), v1); }
+        for (let v = v0 + 0.6; v < v1; v += 0.6) { if (gap(v)) continue; bar(X(u0), v); bar(X(u1), v); }
+        // des piliers de pierre tous les 6 m
+        const pil = (x, z, h = 2.4) => { B(stoneW).put(new T.BoxGeometry(0.6, h, 0.6), x, h / 2, z); B(0x8a857a).put(new T.BoxGeometry(0.75, 0.14, 0.75), x, h + 0.07, z); B(0x8a857a).put(new T.SphereGeometry(0.22, 10, 8), x, h + 0.32, z); };
+        for (let u = u0; u <= u1 + 0.01; u += 6) { pil(X(u), v0); pil(X(u), v1); }
+        for (let v = v0 + 6; v < v1; v += 6) { if (gap(v)) continue; pil(X(u0), v); pil(X(u1), v); }
         wallC(X(u0), v0 - 0.2, X(u1), v0 + 0.2); wallC(X(u0), v1 - 0.2, X(u1), v1 + 0.2); wallC(X(u1) - 0.2, v0, X(u1) + 0.2, 104); wallC(X(u1) - 0.2, 112, X(u1) + 0.2, v1);
         wallC(X(u0) - 0.2, v0, X(u0) + 0.2, 104); wallC(X(u0) - 0.2, 112, X(u0) + 0.2, v1);
-        plane(8, 1.1, E.label('MÉMORIAL DES CRAQUEURS', { bg: '#1a1a1e', col: '#e8e4d8', border: '#8a8478' }), X(u0) - 0.1, 3.2, 108, -Math.PI / 2);
-        for (const s of [-1, 1]) B(0x8a8478).put(new T.BoxGeometry(0.5, 3.6, 0.5), X(u0), 1.8, 108 + s * 4);
+        // les deux portails : grands piliers, lanternes, arche en fer et l'enseigne
+        const lanternM = new T.MeshBasicMaterial({ color: 0xffd98a });
+        for (const u of [u0, u1]) {
+          for (const sgn of [-1, 1]) {
+            const z = 108 + sgn * 4.3; B(stoneW).put(new T.BoxGeometry(1.0, 3.8, 1.0), X(u), 1.9, z); B(0x8a857a).put(new T.BoxGeometry(1.2, 0.2, 1.2), X(u), 3.9, z); B(0x8a857a).put(new T.BoxGeometry(1.2, 0.3, 1.2), X(u), 0.15, z);
+            B(iron).put(new T.BoxGeometry(0.34, 0.06, 0.34), X(u), 4.03, z); const ln = new T.Mesh(new T.BoxGeometry(0.26, 0.38, 0.26), lanternM); ln.position.set(X(u), 4.25, z); sc.add(ln); B(iron).put(new T.ConeGeometry(0.24, 0.22, 4), X(u), 4.55, z);
+          }
+          const arch = new T.Mesh(new T.TorusGeometry(4.3, 0.09, 6, 28, Math.PI), K.lam(iron)); arch.position.set(X(u), 3.9, 108); arch.rotation.y = Math.PI / 2; arch.scale.y = 0.42; sc.add(arch);
+          for (let k = 1; k < 8; k++) { const a = k / 8 * Math.PI, y = 3.9 + Math.sin(a) * 4.3 * 0.42, z = 108 + Math.cos(a) * 4.3; B(iron).put(new T.BoxGeometry(0.05, y - 3.9, 0.05), X(u), (y + 3.9) / 2, z); }
+        }
+        plane(7.2, 1.0, E.label('MÉMORIAL DES COOMEURS', { bg: '#141418', col: '#f0e6c8', border: '#c8a040' }), X(u0) - 0.12, 5.05, 108, -Math.PI / 2);
+        plane(7.2, 1.0, E.label('MÉMORIAL DES COOMEURS', { bg: '#141418', col: '#f0e6c8', border: '#c8a040' }), X(u1) + 0.12, 5.05, 108, Math.PI / 2);
+        { const lm = E.label('MÉMORIAL DES COOMEURS', { bg: '#141418', col: '#f0e6c8', border: '#c8a040' }); plane(7.2, 1.0, lm, X(u0) + 0.12, 5.05, 108, Math.PI / 2); plane(7.2, 1.0, lm, X(u1) - 0.12, 5.05, 108, -Math.PI / 2); B(0x141418).put(new T.BoxGeometry(0.2, 1.08, 7.3), X(u0), 5.05, 108); B(0x141418).put(new T.BoxGeometry(0.2, 1.08, 7.3), X(u1), 5.05, 108); }   // lisible des deux côtés
+        // l'allée de pierre, bordée de fleurs et de bougies
+        plane(u1 - u0, 2.4, K.lam(0x9a948a), X((u0 + u1) / 2), 0.03, 108, 0, -Math.PI / 2);
+        for (let u = u0 + 1; u < u1; u += 1.2) for (const sgn of [-1, 1]) { if (u > 49 && u < 55) continue; B(0x8a857a).put(new T.BoxGeometry(1.1, 0.06, 0.18), X(u), 0.05, 108 + sgn * 1.3); }
+        const flowerC = [0xd83a4a, 0xf0f0f0, 0xb04ad8, 0xffd23a];
+        for (let u = u0 + 2; u < u1 - 1; u += 2.4) for (const sgn of [-1, 1]) { if (u > 48 && u < 56) continue; for (let k = 0; k < 3; k++) B(flowerC[(Math.round(u) + k) % 4]).put(new T.SphereGeometry(0.12, 6, 5), X(u + k * 0.3 - 0.3), 0.22, 108 + sgn * (1.65 + (k % 2) * 0.2)); B(0x2a5a2a).put(new T.SphereGeometry(0.28, 6, 5), X(u), 0.12, 108 + sgn * 1.75); }
+        const candleM = new T.MeshBasicMaterial({ color: 0xffc860 });
+        for (let u = u0 + 3.5; u < u1 - 2; u += 4.8) for (const sgn of [-1, 1]) { if (u > 48 && u < 56) continue; B(0xf2ecdc).put(new T.CylinderGeometry(0.06, 0.06, 0.3, 8), X(u), 0.15, 108 + sgn * 1.05); const fl = new T.Mesh(new T.SphereGeometry(0.05, 6, 5), candleM); fl.position.set(X(u), 0.35, 108 + sgn * 1.05); sc.add(fl); }
+        // des bancs pour se recueillir et des haies basses le long de la grille
+        for (const [u, v] of [[60, 105.2], [74, 105.2], [60, 110.8], [74, 110.8]]) { B(0x6a4a2a).put(new T.BoxGeometry(2.2, 0.1, 0.5), X(u), 0.48, v); B(0x6a4a2a).put(new T.BoxGeometry(2.2, 0.5, 0.08), X(u), 0.8, v + (v < 108 ? -0.22 : 0.22)); for (const k of [-1, 1]) B(iron).put(new T.BoxGeometry(0.08, 0.48, 0.45), X(u + k * 0.95), 0.24, v); }
+        for (const v of [v0 + 1.1, v1 - 1.1]) B(0x2a5a2a).put(new T.BoxGeometry(u1 - u0 - 2, 0.7, 0.7), X((u0 + u1) / 2), 0.35, v);
         // la stèle centrale
         B(0x8a8478).put(new T.BoxGeometry(2.6, 0.5, 2.6), X(52), 0.25, 108); B(0x6a6a70).put(new T.BoxGeometry(1.4, 3.8, 0.6), X(52), 2.4, 108);
         plane(1.3, 3.0, K.txt(256, 600, (g, w, h) => { g.fillStyle = '#5a5a62'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8e4d8'; g.textAlign = 'center'; g.font = '900 34px Georgia,serif'; ['ILS N\'ONT', 'PAS TENU', '', 'NNN 2026', '', 'Que leur', 'faiblesse', 'nous serve', 'de leçon'].forEach((l, i) => g.fillText(l, w / 2, 70 + i * 56)); }), X(52) - 0.31, 2.4, 108, -Math.PI / 2);
@@ -33685,7 +33726,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
     },
     exTeleport(x, z, r, title) {
       this.fade && this.fade(1, title || '', ''); this.freeze = true; SFX.door && SFX.door();
-      setTimeout(() => { const m = this.me; m.x = x; m.z = z; m.r = r; m.a = 'idle'; this.camYaw = r - Math.PI / 2; this.camPos = null; if (this.avatar) { this.avatar.x = x; this.avatar.z = z; } this.freeze = false; this.send && this.send(true); this.fade && this.fade(0); const wq = z > 74 ? 'S' : z < -74 ? 'N' : null; if (wq && !this.ex['w' + wq]) { this.ex['w' + wq] = 1; this.bigText && this.bigText(wq === 'S' ? 'LE FRONT DE MER' : 'LES HAUTS', wq === 'S' ? 'Fête foraine · Plage · Port · Phare · Mémorial des Craqueurs' : 'Stade des Kheys · Athlétisme · Tour des Modos · Studio · Maisons'); } }, 500);
+      setTimeout(() => { const m = this.me; m.x = x; m.z = z; m.r = r; m.a = 'idle'; this.camYaw = r - Math.PI / 2; this.camPos = null; if (this.avatar) { this.avatar.x = x; this.avatar.z = z; } this.freeze = false; this.send && this.send(true); this.fade && this.fade(0); const wq = z > 74 ? 'S' : z < -74 ? 'N' : null; if (wq && !this.ex['w' + wq]) { this.ex['w' + wq] = 1; this.bigText && this.bigText(wq === 'S' ? 'LE FRONT DE MER' : 'LES HAUTS', wq === 'S' ? 'Fête foraine · Plage · Port · Phare · Mémorial des Coomeurs' : 'Stade des Kheys · Athlétisme · Tour des Modos · Studio · Maisons'); } }, 500);
     },
     exRod(on) {
       const E = this.ex, a = this.avatar; if (!a || !a.m) return;
@@ -34272,7 +34313,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
       let best = null, bd = 18;
       for (const [ic, x, z] of this.miniIcons || []) { const d = Math.hypot(x - WX - u, z - v); if (d < bd && MAP_NAMES[ic]) { bd = d; best = MAP_NAMES[ic]; } }
       if (best) return 'près de ' + best;
-      if (v > 74) return u > 44 && u < 90 && v < 136 ? 'au Mémorial des Craqueurs' : u < -20 && v < 138 ? 'à la fête foraine' : v > 158 ? 'sur la jetée du port' : v > 136 ? 'à la plage' : 'Front de Mer';
+      if (v > 74) return u > 44 && u < 90 && v < 136 ? 'au Mémorial des Coomeurs' : u < -20 && v < 138 ? 'à la fête foraine' : v > 158 ? 'sur la jetée du port' : v > 136 ? 'à la plage' : 'Front de Mer';
       if (v < -74) return 'Les Hauts';
       if (u < -92) return Math.abs(v) < 2.5 && u > -152 && u < -122 ? 'à la grande table' : u < -158 ? 'au Grand Comptoir' : 'Place de la Victoire';
       return u > 88 ? 'Quartier du Peuple' : 'En ville';
@@ -34422,12 +34463,11 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
   //  OPTIMISATION DE LA VILLE (v1.0.4)
   //  1) lumières : seules les plus proches sont actives (nombre constant → pas de recompilation des shaders)
   //  2) décor immobile : on arrête de recalculer ses matrices à chaque image (réactivé tout seul s'il bouge)
-  //  3) petits objets du décor : pas dessinés quand ils sont loin
-  //  4) joueurs lointains : pas dessinés au-delà de 50 m, animés une image sur deux au-delà de 18 m
+  //  3) joueurs lointains : pas dessinés au-delà de 50 m, animés une image sur deux au-delà de 18 m
   // =====================================================================
   {
     const HP = Hub.prototype;
-    const PERF_PL = 8, PERF_SL = 4;
+    const PERF_PL = 10, PERF_SL = 4;
     const perfShown = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
     const PV = new T.Vector3();
     HP.perfLights = function () {
@@ -34439,7 +34479,12 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
         const sc = [];
         for (const l of arr) { if (!perfShown(l)) { l.layers.disable(0); continue; } l.getWorldPosition(PV); sc.push([Math.hypot(PV.x - me.x, PV.z - me.z) - (l.distance || 1e4), l]); }
         sc.sort((a, b) => a[0] - b[0]);
-        for (let i = 0; i < sc.length; i++) { if (i < K) sc[i][1].layers.enable(0); else sc[i][1].layers.disable(0); }
+        if (sc.length <= K) { for (const [, l] of sc) l.layers.enable(0); return; }
+        // hystérésis : une lumière déjà allumée le reste tant qu'elle n'est pas nettement moins utile (pas de clignotement en marchant)
+        const lim = sc[K - 1][0] + 8, on = new Set();
+        for (const [v, l] of sc) if (on.size < K && l.layers.test(this.camera.layers) && v <= lim) on.add(l);
+        for (const [, l] of sc) { if (on.size >= K) break; on.add(l); }
+        for (const [, l] of sc) { if (on.has(l)) l.layers.enable(0); else l.layers.disable(0); }
       };
       pick(P.pl, PERF_PL); pick(P.sl, PERF_SL);
     };
@@ -34463,13 +34508,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
           for (const [o, s] of P.cand) {
             if (!o.parent || !o.matrixAutoUpdate || !same(o, s)) { o.userData.perfNo = (o.userData.perfNo || 0) + (o.parent && !same(o, s) ? 1 : 0); continue; }
             o.updateMatrix(); o.matrixAutoUpdate = false; o.userData.perfF = 1;
-            const it = { o, s, r: 0, c: null };
-            if (o.isMesh && o.geometry && !o.isInstancedMesh) {
-              if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-              const bs = o.geometry.boundingSphere; o.updateMatrixWorld(true);
-              const sc = Math.max(o.scale.x, o.scale.y, o.scale.z); it.r = bs.radius * sc;
-              if (it.r < 2.5 && it.r > 0) { it.c = bs.center.clone().applyMatrix4(o.matrixWorld); it.d = 45 + it.r * 36; }
-            }
+            const it = { o, s };
             P.frozen.push(it);
           }
           P.cand = null; P.fT = now + 20000;                                                    // nouveau passage dans 20 s (décors construits plus tard)
@@ -34477,14 +34516,13 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
       }
       // surveillance : une tranche du décor figé par image ; s'il a bougé, il redevient normal
       const F = P.frozen, n = F.length; if (!n) return;
-      const k = Math.min(n, 500), cam = this.camera.position;
+      const k = Math.min(n, 500);
       for (let i = 0; i < k; i++) {
         P.fi = (P.fi + 1) % F.length; const it = F[P.fi]; const o = it.o;
         if (!o.parent || o.matrixAutoUpdate || !same(o, it.s)) {
-          o.matrixAutoUpdate = true; o.userData.perfF = 0; o.userData.perfNo = 9; o.layers.enable(0);
+          o.matrixAutoUpdate = true; o.userData.perfF = 0; o.userData.perfNo = 9;
           F.splice(P.fi, 1); P.fi--; if (!F.length) return; continue;
         }
-        if (it.c) { const d = Math.hypot(it.c.x - cam.x, it.c.z - cam.z, (it.c.y - cam.y) * 0.5); if (d > it.d + 4) o.layers.disable(0); else if (d < it.d) o.layers.enable(0); }
       }
     };
     const up0 = HP.update;
@@ -34591,6 +34629,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
     if (!game) return;
     if (e.ctrlKey || e.metaKey || PASS.has(e.code)) return;
     if (game.typing) return;                                                  // on écrit dans le chat : le clavier est à la zone de texte
+    { const tg = e.target; if (tg && tg !== document.body && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) { if (down && e.code === 'Escape') tg.blur(); else if (down && e.code === 'Enter' && tg.closest && tg.closest('.fe-pan')) { const b = tg.closest('.fe-pan').querySelector('[data-e=speech]'); if (b) b.click(); } return; } }
     if (down && game.ctlCapture && game.ctlCapture(e.code)) { e.preventDefault(); e.stopPropagation(); return; }
     if (down && e.code === 'Escape' && game.mode === 'party' && game.party) { e.preventDefault(); e.stopPropagation(); game.party.esc(); return; }
     if (down && (e.code === 'Escape' || e.code === 'Tab') && game.mode === 'among' && game.among) { e.preventDefault(); e.stopPropagation(); if (e.code === 'Escape') game.among.esc(); else game.key('Tab', true); return; }

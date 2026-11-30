@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Super Smash Kheys (prototype)
 // @namespace    smash-kheys
-// @version      1.0.3
+// @version      1.0.4
 // @description  Jeu de combat de plateforme avec les kheys du forum : versus, histoire, et mode en ligne (1v1, mêlée à 4, tournois, l'appart des kheys).
 // @match        https://www.jeuxvideo.com/forums/*
 // @require      https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js
@@ -19309,7 +19309,7 @@
   //  fond d'écran) sont faites à la demande, puis gardées dans le navigateur (IndexedDB) pour les
   //  lancements suivants. Le cache change avec la version du script.
   // =====================================================================
-  const SSK_VER = '1.0.3';
+  const SSK_VER = '1.0.4';
   const ICACHE = { mem: new Map(), db: null, queue: new Map(), timer: 0, ready: false };
   function idbOpen() {
     return new Promise((res) => {
@@ -22432,9 +22432,9 @@
     { id: 'usocon', title: 'Le squatteur du Khey Mart', hint: 'Un yakuza en costume blanc squatte devant le Khey Mart.', pin: (h) => h.konbini ? { x: h.konbini.x, z: h.konbini.z } : null },
     { id: 'itsuki', title: 'Les étoiles filantes', hint: 'Une fille aux oreilles de chat t\'attend près du kiosque.', pin: () => ({ x: WX - 10.5, z: 11.6 }) },
     { id: 'cigarette', boss: true, title: 'Le flood du Cyber Kheys', hint: 'Les PC du club info sont envahis de mosaïques immondes.', pin: () => ({ x: DOORS.cyber.x, z: DOORS.cyber.z }) },
-    { id: 'modos', boss: true, title: 'WEBEDIA · Repère des Modos', hint: 'À partir du 20 novembre : débloque tous les kheys sortis, puis paye 5000 R$ à l\'entrée du repère.', pin: () => ({ x: WX + 41, z: -6.4 }) },
+    { id: 'modos', boss: true, title: 'WEBEDIA · Repère des Modos', hint: 'À partir du 20 novembre : débloque tous les kheys sortis, puis paye 500 R$ à l\'entrée du repère.', pin: () => ({ x: WX + 41, z: -6.4 }) },
   ];
-  const WEBEDIA_PRICE = 5000;
+  const WEBEDIA_PRICE = 500;
   const MART_ITEMS = ['🍙', '🥤', '🍜', '🍫', '🧃', '🍪', '🍌', '🥚', '🍺', '🧻'];
   const MART_DIRS = [['ArrowUp', '↑'], ['ArrowLeft', '←'], ['ArrowRight', '→'], ['ArrowDown', '↓']];
   const MART_ALIAS = { KeyW: 'ArrowUp', KeyZ: 'ArrowUp', KeyA: 'ArrowLeft', KeyQ: 'ArrowLeft', KeyD: 'ArrowRight', KeyS: 'ArrowDown' };
@@ -22517,7 +22517,7 @@
           this.bigText('WEBEDIA', 'Le repère des modos s\'ouvre…'); SFX.siren && SFX.siren();
           setTimeout(() => this.cityFight(findDef('modos'), { stage: 'bureau', giant: true, bossStocks: 3, intro: 'BOSS ULTIME · WEBEDIA',
             onWin: (h) => { const fresh = !isUnlocked('modos'); unlockKhey('modos'); unlockStage('kaliyuga'); h.questReward('MODOS JVC', fresh ? 'MODOS JVC est jouable ! Nouveau stage : KALI YUGA' : 'Nouveau stage : KALI YUGA'); },
-            onLose: (h) => h.cityToast('Les modos t\'ont banni… Reviens plus fort (et avec 5000 R$).') }), 1200);
+            onLose: (h) => h.cityToast('Les modos t\'ont banni… Reviens plus fort (et avec 500 R$).') }), 1200);
           return true;
         }
         return false;
@@ -23262,7 +23262,12 @@
       // Disposition de Melee : 9 / 9 / 7 cases, la dernière rangée centrée ; « Aléatoire » à part, au bout de la 3e rangée
       const chars = [], rnd = [];
       ROSTER.forEach((d, i) => (d.random ? rnd : chars).push(cellHtml(d, i)));
-      const rowsC = []; for (let k = 0; k < chars.length; k += 9) rowsC.push(chars.slice(k, k + 9)); if (!rowsC.length) rowsC.push([]);
+      const vw0 = this.ov.clientWidth || innerWidth, vh0 = this.ov.clientHeight || innerHeight;
+      const slotH0 = Math.min(370, Math.max(220, vh0 * 0.42)), availH = vh0 - vh0 * 0.02 - slotH0 - 66 - 12;
+      let PER = 9, CW = 0;
+      for (let p = 9; p <= 15; p++) { const rows = Math.ceil(chars.length / p); const cw = Math.min(100, (vw0 * 0.94 - (p - 1) * 3 - (rnd.length ? 14 : 0)) / (p + (rnd.length ? 0.8 : 0)), (availH - 10 - (rows - 1) * 3 - rows * 4) / (rows * 0.86)); if (cw > CW + 1.5) { CW = cw; PER = p; } }
+      CW = Math.max(38, Math.floor(CW));
+      const rowsC = []; for (let k = 0; k < chars.length; k += PER) rowsC.push(chars.slice(k, k + PER)); if (!rowsC.length) rowsC.push([]);
       const cells = rowsC.map((r, k) => `<div class="sk-row">${r.join('')}${k === rowsC.length - 1 && rnd.length ? `<div class="sk-rnd">${rnd.join('')}</div>` : ''}</div>`).join('');
       const slot = (i) => `
         <div class="sk-slot" data-slot="${i}">
@@ -23294,7 +23299,8 @@
       this.selToks = [...el.querySelectorAll('.sk-token')];
       this.selCurs = [...el.querySelectorAll('.sk-cur')];
       this.selReady = el.querySelector('.sk-ready');
-      this.selGrid = el.querySelector('.sk-grid');
+      this.selGrid = el.querySelector('.sk-grid'); this.selGrid.style.setProperty('--cw', CW + 'px');
+      { const NR = rowsC.length, G = this.selGrid, hasR = rnd.length; this.selFit = () => { const vw = this.ov.clientWidth || innerWidth, vh = this.ov.clientHeight || innerHeight; const sh = Math.min(370, Math.max(220, vh * 0.42)), ah = vh - vh * 0.02 - sh - 66 - 12; const cw = Math.max(38, Math.floor(Math.min(100, (vw * 0.94 - (PER - 1) * 3 - (hasR ? 14 : 0)) / (PER + (hasR ? 0.8 : 0)), (ah - 10 - (NR - 1) * 3 - NR * 4) / (NR * 0.86)))); G.style.setProperty('--cw', cw + 'px'); el.style.setProperty('--gh', (G.offsetHeight + 14) + 'px'); }; if (!this._selFitL) { this._selFitL = () => { try { this.selFit && this.selFit(); } catch (e) {} }; window.addEventListener('resize', this._selFitL); } }
       this.selHover = [null, null];
       this.sel = { cur: [{ x: 0, y: 0 }, { x: 0, y: 0 }], pick: [null, null], view: ['', ''], col: [0, 1] };
       el.addEventListener('mousemove', (e) => {
@@ -29870,6 +29876,15 @@
         const wallRep = (map, n, m = 1) => { const t = map.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(n, m); return lam(0xffffff, { map: t }); };
         for (const [ry, len, ox, oz] of [[Math.PI / 2, 33.6, 128.22, ZC], [-Math.PI / 2, 33.6, 167.78, ZC], [0, 39.6, 148, -45.78], [Math.PI, 39.6, 148, -12.22]]) {
           const x = X(ox) - (ox === 148 ? PXi - PXi : 0), px = ox === 148 ? PXi : X(ox);
+          if (oz === -12.22) {                                                   // mur de l'entrée : on laisse la porte dégagée (4,4 m de large, 3,4 m de haut)
+            const half = (len - 4.6) / 2;
+            for (const sx of [-1, 1]) { const cxs = PXi + sx * (2.3 + half / 2); plane(half, 2.2, wallRep(wainT, Math.max(1, Math.round(half / 2.4))), cxs, 1.1, oz, ry); plane(half, 3.6, wallRep(cloudT, Math.max(1, Math.round(half / 3.6))), cxs, 4.0, oz, ry); plane(half, 0.18, goldS, cxs, 2.25, oz, ry); }
+            plane(4.6, 2.4, wallRep(cloudT, 1), PXi, 4.6, oz, ry);
+            plane(len, 1.0, wallRep(friezeT, Math.round(len / 2.2)), px, 6.5, oz, ry);
+            plane(len, 2.9, wallRep(cloudT, Math.round(len / 3.6)), px, 8.45, oz, ry);
+            plane(len, 0.18, goldS, px, 5.95, oz, ry); plane(len, 0.18, goldS, px, 7.05, oz, ry);
+            continue;
+          }
           plane(len, 2.2, wallRep(wainT, Math.round(len / 2.4)), px, 1.1, oz, ry);
           plane(len, 3.6, wallRep(cloudT, Math.round(len / 3.6)), px, 4.0, oz, ry);
           plane(len, 1.0, wallRep(friezeT, Math.round(len / 2.2)), px, 6.5, oz, ry);
@@ -32065,6 +32080,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
   const FETE_REGS = [{ n: 'Régiment 0', c: 0x8a8e96, s: '#8a8e96' }, { n: 'R1 — Les Jaunes', c: 0xf2c81a, s: '#f2c81a' }, { n: 'R2 — Les Verts', c: 0x2fa84a, s: '#2fa84a' }, { n: 'R3 — Les Rouges', c: 0xd8202e, s: '#d8202e' }, { n: 'R4 — Les Bleus', c: 0x2f6ad8, s: '#2f6ad8' }];
   const FETE_CSS = `
   .fe-live{position:absolute;z-index:2147483050;background:#000;border:0;display:none}
+  .fe-live.amb{z-index:auto;pointer-events:none;transform-origin:0 0}
   .fe-livebar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147483060;display:none;gap:8px}
   .fe-livebar a{background:#2a2238;color:#fff;border:2px solid #000;border-radius:10px;padding:8px 14px;font:italic 900 14px "SSK Rodin","Arial Black",sans-serif;text-decoration:none;display:flex;align-items:center}
   .fe-linkbox{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2147483080;width:min(520px,90vw);background:rgba(16,10,24,.97);border:3px solid #9146ff;border-radius:14px;padding:16px;display:none;color:#fff;font:13px Arial,sans-serif}
@@ -32100,6 +32116,15 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
   const feRegMat = (rg) => new T.MeshBasicMaterial({ map: feRegTex(rg), side: T.DoubleSide, transparent: rg === 0, alphaTest: rg === 0 ? 0.1 : 0 });
   // le lien du live affiché au cinéma (Rigodrolax peut le changer en jeu) : Twitch, YouTube, Kick ou n'importe quel lien https
   const feIsRigo = () => String((NET.name && NET.name()) || '').trim().toLowerCase() === 'rigodrolax';
+  // homographie : un rectangle w×h posé sur les 4 coins projetés de l'écran du cinéma (CSS matrix3d)
+  const feQuad = (w, h, q) => {
+    const adj = (m) => [m[4] * m[8] - m[5] * m[7], m[2] * m[7] - m[1] * m[8], m[1] * m[5] - m[2] * m[4], m[5] * m[6] - m[3] * m[8], m[0] * m[8] - m[2] * m[6], m[2] * m[3] - m[0] * m[5], m[3] * m[7] - m[4] * m[6], m[1] * m[6] - m[0] * m[7], m[0] * m[4] - m[1] * m[3]];
+    const mm = (a, b) => { const c = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { let t = 0; for (let k = 0; k < 3; k++) t += a[3 * i + k] * b[3 * k + j]; c[3 * i + j] = t; } return c; };
+    const mv = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
+    const basis = (p) => { const m = [p[0], p[2], p[4], p[1], p[3], p[5], 1, 1, 1]; const v = mv(adj(m), [p[6], p[7], 1]); return mm(m, [v[0], 0, 0, 0, v[1], 0, 0, 0, v[2]]); };
+    const t = mm(basis(q), adj(basis([0, 0, w, 0, 0, h, w, h]))); for (let i = 0; i < 9; i++) t[i] /= t[8];
+    return `matrix3d(${t[0]},${t[3]},0,${t[6]},${t[1]},${t[4]},0,${t[7]},0,0,1,0,${t[2]},${t[5]},0,${t[8]})`;
+  };
   const feLiveParse = (url) => {
     url = String(url || '').trim(); if (!url) url = 'https://www.twitch.tv/' + FETE_TWITCH;
     if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
@@ -32199,7 +32224,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
         count: mk('fe-count'), speech: mk('fe-speech'), cd: mk('fe-cd'),
         photo: mk('fe-photo', '<img alt="photo"><div class="r"><a download="photo-NNN-2026.jpg">TÉLÉCHARGER</a><button>FERMER</button></div><small>Sur téléphone : appui long sur la photo pour l\'enregistrer</small>'),
         lead: mk('fe-leadbtn', '👑 PUPITRE DU LEADER'), pan: mk('fe-pan'),
-        live: (() => { const f = document.createElement('iframe'); f.className = 'fe-live'; f.setAttribute('allow', 'autoplay; fullscreen'); f.setAttribute('allowfullscreen', ''); ov.appendChild(f); return f; })(),
+        live: (() => { const f = document.createElement('iframe'); f.className = 'fe-live'; f.setAttribute('allow', 'autoplay; fullscreen'); f.setAttribute('allowfullscreen', ''); const cv = this.game.renderer && this.game.renderer.domElement; if (cv && cv.parentNode === ov) ov.insertBefore(f, cv.nextSibling); else ov.appendChild(f); return f; })(),   // juste au-dessus de la 3D, sous l'interface
         livebar: mk('fe-livebar', '<button data-k="out">◀ QUITTER LA SÉANCE</button><button data-k="full">⛶ PLEIN ÉCRAN</button><a target="_blank" rel="noopener" href="#">↗ OUVRIR LE LIVE</a>' + (feIsRigo() ? '<button data-k="link">🔗 CHANGER LE LIEN</button>' : '')),
       };
       feTap(F.el.photo.querySelector('button'), () => { F.el.photo.style.display = 'none'; });
@@ -32213,7 +32238,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
       if (NET.uid && NET.ref) {
         const t0 = NET.now();
         F.evRef = NET.ref('amg/fete_ev'); F.evCb = F.evRef.limitToLast ? F.evRef.limitToLast(20).on('child_added', (s) => this.feEvent(s.key, s.val(), t0)) : F.evRef.on('child_added', (s) => this.feEvent(s.key, s.val(), t0));
-        F.lRef = NET.ref('amg/cinema'); F.lRef.on('value', (s) => { const v = s.val(); const L = feLiveParse(v && v.url); if (L) { const ch = !F.live || F.live.embed !== L.embed; F.live = L; if (ch && F.watch) { F.el.live.src = L.embed; F.el.livebar.querySelector('a').href = L.page; this.cityToast('📺 Le cinéma passe maintenant : ' + L.label); } if (F.liveSign) F.liveSign(L.label); } });
+        F.lRef = NET.ref('amg/cinema'); F.lRef.on('value', (s) => { const v = s.val(); const L = feLiveParse(v && v.url); if (L) { const ch = !F.live || F.live.embed !== L.embed; F.live = L; if (ch && (F.watch || F.amb)) { F.el.live.src = L.embed; F.el.livebar.querySelector('a').href = L.page; this.cityToast('📺 Le cinéma passe maintenant : ' + L.label); } if (F.liveSign) F.liveSign(L.label); } });
         F.sRef = NET.ref('amg/fete_survivants'); F.sCb = F.sRef.on('value', (s) => { const v = s.val() || {}; F.wall.names = Object.values(v).filter(x => x && x.n).sort((a, b) => (a.t || 0) - (b.t || 0)).map(x => String(x.n).slice(0, 20)).filter((n, i, a) => a.indexOf(n) === i); this.feWallDraw(); });
         F.cRef = NET.ref('amg/fete_bougies'); F.cCb = (F.cRef.limitToLast ? F.cRef.limitToLast(200) : F.cRef).on('child_added', (s) => this.feCandleAdd(s.key, s.val()));
       }
@@ -32265,6 +32290,28 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
       this.feFwStep(t); this.feConfStep(); this.feParadeStep(now); this.feLantStep(); this.feShapeStep();
       // le cinéma : le lecteur suit l'écran
       if (F.watch) this.feLivePos();
+      else if (this.dx && this.dx.hall === 'cinema' && F.screen) this.feLiveAmb();
+      else if (F.amb) this.feAmbOff();
+    },
+    // le live passe en continu sur l'écran du cinéma dès qu'on est dans la salle (sans cliquer)
+    feLiveAmb() {
+      const F = this.fe, S = F.screen, f = F.el.live, cam = this.camera, ov = this.game.ov, W = ov.clientWidth, H = ov.clientHeight;
+      if (!F.amb) {
+        F.amb = true; const L = F.live || feLiveParse(''); if (f.src !== L.embed) f.src = L.embed;
+        f.classList.add('amb'); f.style.left = '0px'; f.style.top = '0px'; f.style.width = '960px'; f.style.height = '540px'; f.style.display = 'block';
+        if (!F.ambTip) { F.ambTip = 1; this.cityToast('📺 Le live passe sur l\'écran. Approche-toi de l\'écran pour le regarder en grand.'); }
+      }
+      cam.updateMatrixWorld(); const ok = [];
+      const pr = (x, y) => { const v = new T.Vector3(x, y, S.z + 0.03).applyMatrix4(cam.matrixWorldInverse); if (v.z > -0.2) return null; v.applyMatrix4(cam.projectionMatrix); ok.push(1); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+      const q = [pr(S.x - S.w / 2, S.y + S.h / 2), pr(S.x + S.w / 2, S.y + S.h / 2), pr(S.x - S.w / 2, S.y - S.h / 2), pr(S.x + S.w / 2, S.y - S.h / 2)];
+      if (q.some(v => !v)) { f.style.visibility = 'hidden'; return; }
+      const xs = q.map(v => v[0]), ys = q.map(v => v[1]);
+      if (Math.max(...xs) < 0 || Math.min(...xs) > W || Math.max(...ys) < 0 || Math.min(...ys) > H) { f.style.visibility = 'hidden'; return; }
+      f.style.visibility = 'visible'; f.style.transform = feQuad(960, 540, [].concat(...q));
+    },
+    feAmbOff() {
+      const F = this.fe, f = F.el.live; F.amb = false;
+      f.classList.remove('amb'); f.style.transform = ''; f.style.visibility = ''; if (!F.watch) { f.style.display = 'none'; f.src = 'about:blank'; }
     },
     feDress(a, s) {
       const m = a.m; if (!m) return;
@@ -32303,7 +32350,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
       const m = this.me, near = (x, z, r) => Math.hypot(m.x - x, m.z - z) < r;
       if (F.candleTable && near(F.candleTable.x, F.candleTable.z + 0.9, 1.6)) return { id: 'fe-candle', label: F.mine.cd ? 'Reposer ta bougie' : 'Prendre une bougie (gratuite)', sub: 'pour tenir jusqu\'au bout' };
       if (this.dx && this.dx.hall === 'palais' && F.mine.cd && near(WX + 148, -38.9, 3.2)) return { id: 'fe-depose', label: 'Déposer ta bougie au pied de la statue', sub: 'elle restera allumée pour tout le monde' };
-      if (this.dx && this.dx.hall === 'cinema' && F.screen && m.z < -15) return { id: 'fe-watch', label: 'Regarder le live', sub: ((F.live && F.live.label) || 'twitch.tv/' + FETE_TWITCH) + ' · en direct', alt: feIsRigo() ? { id: 'fe-link', label: 'Changer le lien du live 🔗' } : null };
+      if (this.dx && this.dx.hall === 'cinema' && F.screen && m.z < -15) return { id: 'fe-watch', label: 'Regarder le live en grand', sub: ((F.live && F.live.label) || 'twitch.tv/' + FETE_TWITCH) + ' · en direct', alt: feIsRigo() ? { id: 'fe-link', label: 'Changer le lien du live 🔗' } : null };
       if (F.regDesk && near(F.regDesk.x, F.regDesk.z + 0.9, 1.5)) return { id: 'fe-reg', label: F.mine.rg >= 0 ? `Changer de régiment (${FETE_REGS[F.mine.rg].n})` : 'Rejoindre un régiment pour le défilé', sub: 'ton drapeau dans le dos' };
       if (F.podium && near(F.podium.x, F.podium.z + 0.9, 1.4)) return feAdmin() ? { id: 'fe-pupitre', label: 'Pupitre du Leader', sub: 'lancer un événement pour tout le monde' } : { id: 'fe-photo', label: 'Prendre la photo de groupe', sub: 'devant le temple' };
       return null;
@@ -32334,6 +32381,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
       if (on) {
         const L = F.live || feLiveParse(''), src = L.embed;
         if (f.src !== src) f.src = src;
+        F.amb = false; f.classList.remove('amb'); f.style.transform = ''; f.style.visibility = '';
         F.el.livebar.querySelector('a').href = L.page;
         f.style.display = 'block'; F.el.livebar.style.display = 'flex'; this.game.ov.classList.add('fe-watching');
         this.freeze = true; this.feSeat = { x: this.me.x, z: this.me.z };
@@ -32341,7 +32389,8 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
         this.cityToast('Séance en cours. Échap ou « Quitter la séance » pour sortir.');
         if (this.dx && this.dx.hymn && this.dx.hymn.el) this.dx.hymn.el.pause();
       } else {
-        f.style.display = 'none'; F.el.livebar.style.display = 'none'; f.src = 'about:blank'; this.game.ov.classList.remove('fe-watching');
+        F.el.livebar.style.display = 'none'; this.game.ov.classList.remove('fe-watching');
+        if (this.dx && this.dx.hall === 'cinema') { this.feLiveAmb(); } else { f.style.display = 'none'; f.src = 'about:blank'; }
         this.freeze = false; this.camFree = false; this.camPos = null;
       }
     },
@@ -32645,6 +32694,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
     feLeave() {
       const F = this.fe; if (!F) return;
       if (F.watch) this.feWatch(false);
+      if (F.amb) this.feAmbOff();
       for (const k of ['count', 'speech', 'cd', 'lead', 'pan']) if (F.el[k]) F.el[k].style.display = 'none';
       F.isAdm = null;
     },
@@ -33296,6 +33346,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
         const pole = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 4.4), K.lam(0x9a9aa2)); pole.position.y = 2.7; g.add(pole);
         const drv = npcMan({ skin: [0xe8c09a, 0xc8946a, 0xf0c8a8][i % 3], shirt: [0xff3a3a, 0x3a9aff, 0xffd23a][i % 3], pants: 0x2a2a30, hair: 0x1a1a1a }); drv.root.scale.setScalar(0.8); drv.root.position.y = 0.3; drv.legL.rotation.z = drv.legR.rotation.z = 1.4; g.add(drv.root);
         E.cars.push({ g, x: X(-85 + (i % 3) * 6), z: 89 + Math.floor(i / 3) * 7, a: i * 1.1, v: 0.06 + (i % 3) * 0.01 });
+        { const c = E.cars[E.cars.length - 1]; g.position.set(c.x, 0, c.z); }   // posée tout de suite sur la piste (sinon elle traînait au milieu de l'appart)
       }
     },
     // ==================================================================== LES HAUTS
@@ -33452,6 +33503,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
         const cone = new T.Mesh(new T.CircleGeometry(6.5, 16, -0.45, 0.9), coneM); cone.rotation.x = -Math.PI / 2; cone.position.y = 0.06; sc.add(cone);
         const path = i ? [[Tw.u0 + 3, Tw.v1 - 3], [Tw.u1 - 3, Tw.v1 - 3], [Tw.u1 - 3, Tw.v1 - 9], [Tw.u0 + 3, Tw.v1 - 9]] : [[Tw.u1 - 3, Tw.v0 + 4], [Tw.u0 + 3, Tw.v0 + 4], [Tw.u0 + 3, Tw.v0 + 12], [Tw.u1 - 3, Tw.v0 + 12]];
         E.modos.push({ n, cone, path: path.map(([u, v]) => [X(u), v]), i: 0, x: X(path[0][0]), z: path[0][1], a: 0, wait: 0 });
+        n.root.position.set(X(path[0][0]), 0, path[0][1]); cone.position.x = X(path[0][0]); cone.position.z = path[0][1];   // posés tout de suite dans la Tour (sinon ils restaient au milieu de l'appart)
       }
       const lt = new T.PointLight(0xff8080, 1.6, 30, 1.2); lt.position.set(cx, 4.5, hz); this.lightGroup('street').add(lt);
     },
@@ -34025,14 +34077,14 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
         const back = new T.Mesh(new T.BoxGeometry(1.0, 1.6, 0.2), K.lam(0xc8102e)); back.position.set(0, 1.3, -0.45); chair.add(back);
         const stripe = new T.Mesh(new T.BoxGeometry(0.3, 1.6, 0.21), K.lam(0xffd23a)); stripe.position.set(0, 1.3, -0.45); chair.add(stripe);
         const post = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.4, 6), K.lam(0x2a2a2a)); post.position.y = 0.2; chair.add(post);
-        E.seats.push({ x: cx, z: cz - 4.5, r: Math.PI / 2, y: 0.3, kind: 'chair', ox: cx + 1.4, oz: cz - 4.5, ex: 'anim' });
+        E.seats.push({ x: cx, z: cz - 4.5, r: -Math.PI / 2, y: 0.3, kind: 'chair', ox: cx + 1.4, oz: cz - 4.5, ex: 'anim' });   // face au public (avant : tourné vers le mur)
         // les canapés des invités en velours, table basse et plante
         for (const s of [-1, 1]) {
           const g = new T.Group(); g.position.set(cx + s * 5.2, 0.12, cz - 2.4); g.rotation.y = s * -0.35; sc.add(g);
           const b = new T.Mesh(new T.BoxGeometry(3.2, 0.45, 1.1), K.lam(0x7a3aff)); b.position.y = 0.23; g.add(b);
           const bk = new T.Mesh(new T.BoxGeometry(3.2, 0.8, 0.3), K.lam(0x7a3aff)); bk.position.set(0, 0.65, -0.45); g.add(bk);
           for (const t of [-1, 1]) { const arm = new T.Mesh(new T.BoxGeometry(0.3, 0.6, 1.1), K.lam(0x5a2ad8)); arm.position.set(t * 1.6, 0.4, 0); g.add(arm); }
-          for (const k of [-1, 1]) E.seats.push({ x: cx + s * 5.2 + k * 0.8 * Math.cos(s * 0.35), z: cz - 2.4 + k * 0.8 * Math.sin(s * 0.35), r: Math.PI / 2 + s * -0.35, y: 0.3, kind: 'chair', ox: cx + s * 5.2, oz: cz - 1.0, ex: 'invite' });
+          for (const k of [-1, 1]) E.seats.push({ x: cx + s * 5.2 + k * 0.8 * Math.cos(s * 0.35), z: cz - 2.4 + k * 0.8 * Math.sin(s * 0.35), r: -Math.PI / 2 + s * -0.35, y: 0.3, kind: 'chair', ox: cx + s * 5.2, oz: cz - 1.0, ex: 'invite' });
         }
         E.B(0xffffff).put(new T.CylinderGeometry(0.7, 0.7, 0.08, 20), cx + 2.9, 0.62, cz - 1.6); E.B(0xd8a838).put(new T.CylinderGeometry(0.08, 0.08, 0.5, 8), cx + 2.9, 0.37, cz - 1.6);
         // la grue caméra et les caméras de plateau
@@ -34053,7 +34105,7 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
         // les écrans de retour sur pied, les gradins rouges et leur rampe lumineuse
         for (const s of [-1, 1]) { E.B(0x1a1a1a).put(new T.BoxGeometry(0.1, 1.6, 0.1), cx + s * 11, 0.8, cz + 0.5); const tv2 = K.plane(2.2, 1.3, new T.MeshBasicMaterial({ map: lt2 }), cx + s * 11, 2.2, cz + 0.55, 0); void tv2; }
         for (let k = 0; k < 3; k++) { E.B(0x8a1020).put(new T.BoxGeometry(14, 0.4 + k * 0.4, 1.2), cx, (0.4 + k * 0.4) / 2, cz + 8 + k * 1.2); }
-        for (let k = 0; k < 3; k++) for (let i = 0; i < 6; i++) E.seats.push({ x: cx - 5 + i * 2, z: cz + 8 + k * 1.2, r: -Math.PI / 2, y: 0.05 + k * 0.4, kind: 'chair', ox: cx - 5 + i * 2, oz: cz + 6.6, ex: 'public' });
+        for (let k = 0; k < 3; k++) for (let i = 0; i < 6; i++) E.seats.push({ x: cx - 5 + i * 2, z: cz + 8 + k * 1.2, r: Math.PI / 2, y: 0.05 + k * 0.4, kind: 'chair', ox: cx - 5 + i * 2, oz: cz + 6.6, ex: 'public' });
         const rp = []; for (let k = 0; k < 3; k++) for (let i = 0; i <= 40; i++) rp.push(new T.Vector3(cx - 7 + i * 14 / 40, 0.42 + k * 0.4, cz + 7.38 + k * 1.2)); const rb = bxBulbs(rp, 0.05); sc.add(rb); BX.chase.push({ m: rb, n: rp.length });
         // le panneau ON AIR
         const onM = new T.MeshBasicMaterial({ color: 0x3a0a0a }); K.plane(2.6, 0.8, onM, X(-30), 5.4, -133.6, 0);
@@ -34365,6 +34417,158 @@ Le 11 avril 20${R(2)}, l'agent est entré dans la cellule à 1 h 46. Le contact 
       return { p: { legL: 0.12, legR: -0.12, lean: t2 >= 2 ? -0.12 : 0.05, armR: t2 >= 2 ? 2.6 : 1.3, armL: t2 >= 2 ? 1.8 : 1.3, head: t2 >= 2 ? 0.2 : 0 }, spin, rootY: t2 < 2 ? 0.08 : 0 };
     },
   });
+
+  // =====================================================================
+  //  OPTIMISATION DE LA VILLE (v1.0.4)
+  //  1) lumières : seules les plus proches sont actives (nombre constant → pas de recompilation des shaders)
+  //  2) décor immobile : on arrête de recalculer ses matrices à chaque image (réactivé tout seul s'il bouge)
+  //  3) petits objets du décor : pas dessinés quand ils sont loin
+  //  4) joueurs lointains : pas dessinés au-delà de 50 m, animés une image sur deux au-delà de 18 m
+  // =====================================================================
+  {
+    const HP = Hub.prototype;
+    const PERF_PL = 8, PERF_SL = 4;
+    const perfShown = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+    const PV = new T.Vector3();
+    HP.perfLights = function () {
+      const P = this._perf, me = this.me;
+      const now = performance.now();
+      if (now >= P.lScan) { P.lScan = now + 2500; P.pl = []; P.sl = []; this.scene.traverse(o => { if (o.isPointLight) P.pl.push(o); else if (o.isSpotLight) P.sl.push(o); }); }
+      if (now < P.lT) return; P.lT = now + 200;
+      const pick = (arr, K) => {
+        const sc = [];
+        for (const l of arr) { if (!perfShown(l)) { l.layers.disable(0); continue; } l.getWorldPosition(PV); sc.push([Math.hypot(PV.x - me.x, PV.z - me.z) - (l.distance || 1e4), l]); }
+        sc.sort((a, b) => a[0] - b[0]);
+        for (let i = 0; i < sc.length; i++) { if (i < K) sc[i][1].layers.enable(0); else sc[i][1].layers.disable(0); }
+      };
+      pick(P.pl, PERF_PL); pick(P.sl, PERF_SL);
+    };
+    const snap = (o) => [o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w, o.scale.x, o.scale.y, o.scale.z];
+    const same = (o, s) => o.position.x === s[0] && o.position.y === s[1] && o.position.z === s[2] && o.quaternion.x === s[3] && o.quaternion.y === s[4] && o.quaternion.z === s[5] && o.quaternion.w === s[6] && o.scale.x === s[7] && o.scale.y === s[8] && o.scale.z === s[9];
+    HP.perfAvatarSet = function () {
+      const S = new Set(), add = (a) => { if (!a) return; if (a.m && a.m.root) a.m.root.traverse(o => S.add(o)); if (a.tag) S.add(a.tag); if (a.shadow) S.add(a.shadow); };
+      add(this.avatar); for (const a of this.remote.values()) add(a);
+      return S;
+    };
+    HP.perfFreeze = function () {
+      const P = this._perf;
+      // candidats : ce qui n'a pas bougé pendant 6 s est figé
+      const now = performance.now();
+      if (now >= P.fT) {
+        if (!P.cand) {
+          const av = this.perfAvatarSet(); P.cand = [];
+          this.scene.traverse(o => { if (o === this.scene || !o.matrixAutoUpdate || o.isLight || o.isCamera || o.userData.perfNo || av.has(o)) return; P.cand.push([o, snap(o)]); });
+          P.fT = now + 6000;
+        } else {
+          for (const [o, s] of P.cand) {
+            if (!o.parent || !o.matrixAutoUpdate || !same(o, s)) { o.userData.perfNo = (o.userData.perfNo || 0) + (o.parent && !same(o, s) ? 1 : 0); continue; }
+            o.updateMatrix(); o.matrixAutoUpdate = false; o.userData.perfF = 1;
+            const it = { o, s, r: 0, c: null };
+            if (o.isMesh && o.geometry && !o.isInstancedMesh) {
+              if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+              const bs = o.geometry.boundingSphere; o.updateMatrixWorld(true);
+              const sc = Math.max(o.scale.x, o.scale.y, o.scale.z); it.r = bs.radius * sc;
+              if (it.r < 2.5 && it.r > 0) { it.c = bs.center.clone().applyMatrix4(o.matrixWorld); it.d = 45 + it.r * 36; }
+            }
+            P.frozen.push(it);
+          }
+          P.cand = null; P.fT = now + 20000;                                                    // nouveau passage dans 20 s (décors construits plus tard)
+        }
+      }
+      // surveillance : une tranche du décor figé par image ; s'il a bougé, il redevient normal
+      const F = P.frozen, n = F.length; if (!n) return;
+      const k = Math.min(n, 500), cam = this.camera.position;
+      for (let i = 0; i < k; i++) {
+        P.fi = (P.fi + 1) % F.length; const it = F[P.fi]; const o = it.o;
+        if (!o.parent || o.matrixAutoUpdate || !same(o, it.s)) {
+          o.matrixAutoUpdate = true; o.userData.perfF = 0; o.userData.perfNo = 9; o.layers.enable(0);
+          F.splice(P.fi, 1); P.fi--; if (!F.length) return; continue;
+        }
+        if (it.c) { const d = Math.hypot(it.c.x - cam.x, it.c.z - cam.z, (it.c.y - cam.y) * 0.5); if (d > it.d + 4) o.layers.disable(0); else if (d < it.d) o.layers.enable(0); }
+      }
+    };
+    const up0 = HP.update;
+    HP.update = function (...a) {
+      const r = up0.apply(this, a);
+      try {
+        if (this.online && this.me && this.scene) {
+          if (!this._perf || this._perf.scene !== this.scene) this._perf = { scene: this.scene, lScan: 0, lT: 0, pl: [], sl: [], fT: performance.now() + 4000, cand: null, frozen: [], fi: 0 };
+          this.perfLights(); this.perfFreeze();
+        }
+      } catch (e) { if (!this._perfErr) { this._perfErr = 1; console.warn('[SSK] perf', e); } }
+      return r;
+    };
+    // joueurs lointains
+    const AP = HubAvatar.prototype, pose0 = AP.pose;
+    AP.pose = function (dtk) {
+      const h = this.hub;
+      if (!this.mine && h && h.remote && h.me && h.online && h.remote.get && this.m) {
+        const d = Math.hypot(this.x - h.me.x, this.z - h.me.z);
+        if (d > 50) { if (!this._far) { this._far = 1; this.m.root.visible = false; this.tag.visible = false; this.shadow.visible = false; } this.t += dtk; return; }
+        if (this._far) { this._far = 0; this.m.root.visible = true; this.tag.visible = true; this.shadow.visible = true; }
+        if (d > 18 && this.a !== 'sit') { this._odd = !this._odd; if (this._odd) { this._acc = (this._acc || 0) + dtk; return; } dtk += this._acc || 0; this._acc = 0; }
+      }
+      return pose0.call(this, dtk);
+    };
+  }
+
+  // ---- joueurs de la ville : les petites pièces fixes de chaque modèle sont fusionnées (≈ 5× moins d'appels de dessin par khey)
+  function avMerge(m) {
+    const keep = new Set();
+    const mark = (v) => { if (v && v.isObject3D) keep.add(v); };
+    for (const k in m) { const v = m[k]; if (!v) continue; if (v.isObject3D) mark(v); else if (Array.isArray(v)) v.forEach(mark); else if (typeof v === 'object' && v.constructor === Object) for (const k2 in v) { const w = v[k2]; if (w && w.isObject3D) mark(w); else if (Array.isArray(w)) w.forEach(mark); } }
+    const mkey = (mt) => [mt.type, mt.vertexColors || !mt.color ? (mt.color ? mt.color.getHex() : '') : 'vc', mt.emissive ? mt.emissive.getHex() : '', mt.emissiveIntensity, mt.map ? mt.map.uuid : '', mt.transparent, mt.opacity, mt.side, mt.flatShading, mt.vertexColors, mt.roughness, mt.metalness, mt.depthWrite, mt.alphaTest, mt.wireframe].join('|');
+    let merged = 0;
+    const nodes = []; m.root.traverse(o => nodes.push(o));
+    for (const par of nodes) {
+      const B = new Map();
+      for (const c of par.children) {
+        if (!c.isMesh || c.isSkinnedMesh || c.isInstancedMesh || c.children.some(k => !k.isMesh || k.children.length || keep.has(k) || !k.visible || Array.isArray(k.material) || !k.geometry || !k.geometry.attributes.normal) || keep.has(c) || !c.visible || Array.isArray(c.material) || !c.geometry || c.morphTargetInfluences || c.onBeforeRender !== T.Object3D.prototype.onBeforeRender) continue;
+        const g = c.geometry, at = Object.keys(g.attributes).sort().join(',');
+        if (!g.attributes.position || !g.attributes.normal || g.morphAttributes && Object.keys(g.morphAttributes).length) continue;
+        if (c.material.map && c.material.color && c.material.color.getHex() !== 0xffffff) { /* texture teintée : on garde la couleur dans la clé */ }
+        const key = mkey(c.material) + (c.material.map && c.material.color ? c.material.color.getHex() : '') + '#' + at + '#' + c.renderOrder + '#' + c.castShadow;
+        if (!B.has(key)) B.set(key, []); B.get(key).push(c);
+      }
+      const build = (L, mats) => {
+        const parts = L.map((c, k) => { const g = (c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone()); g.applyMatrix4(mats[k]); return g; });
+        const m0 = L[0].material, vc = !m0.vertexColors && !m0.map && m0.color && L.some(c => c.material.color.getHex() !== m0.color.getHex());
+        if (vc) parts.forEach((g, k) => { const col = L[k].material.color, cnt = g.attributes.position.count, a = new Float32Array(cnt * 3); for (let i = 0; i < cnt; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; } g.setAttribute('color', new T.BufferAttribute(a, 3)); });
+        const names = Object.keys(parts[0].attributes).filter(nm => parts.every(g => g.attributes[nm] && g.attributes[nm].itemSize === parts[0].attributes[nm].itemSize)); let n = 0; for (const g of parts) n += g.attributes.position.count;
+        const out = new T.BufferGeometry();
+        for (const nm of names) {
+          const sz = parts[0].attributes[nm].itemSize, arr = new Float32Array(n * sz); let o = 0;
+          for (const g of parts) { const A = g.attributes[nm]; for (let i = 0; i < A.count; i++) for (let j = 0; j < sz; j++) arr[o++] = j === 0 ? A.getX(i) : j === 1 ? A.getY(i) : j === 2 ? A.getZ(i) : A.getW(i); }
+          out.setAttribute(nm, new T.BufferAttribute(arr, sz));
+        }
+        out.computeBoundingSphere(); parts.forEach(g => g.dispose());
+        let mat = m0; if (vc) { mat = m0.clone(); mat.color.setHex(0xffffff); mat.vertexColors = true; }
+        const mesh = new T.Mesh(out, mat); mesh.castShadow = L[0].castShadow; mesh.receiveShadow = L[0].receiveShadow; mesh.renderOrder = L[0].renderOrder; mesh.userData.avMerged = L.length;
+        return mesh;
+      };
+      for (const L of B.values()) {
+        if (L.length < 2) continue;
+        L.forEach(c => c.updateMatrix());
+        par.add(build(L, L.map(c => c.matrix)));
+        // les contours (enfants des pièces) : fusionnés à part, dans le repère du parent
+        const OB = new Map();
+        for (const c of L) for (const k of c.children) { k.updateMatrix(); const key = mkey(k.material) + '#' + Object.keys(k.geometry.attributes).sort().join(',') + '#' + k.renderOrder; if (!OB.has(key)) OB.set(key, []); OB.get(key).push([k, new T.Matrix4().multiplyMatrices(c.matrix, k.matrix)]); }
+        for (const O of OB.values()) { if (O.length === 1) { const [k, mx] = O[0]; const g = k.geometry.clone(); g.applyMatrix4(mx); const mm = new T.Mesh(g, k.material); mm.renderOrder = k.renderOrder; par.add(mm); } else par.add(build(O.map(x => x[0]), O.map(x => x[1]))); }
+        for (const c of L) par.remove(c);
+        merged += L.length - 1;
+      }
+    }
+    return merged;
+  }
+  {
+    const AP = HubAvatar.prototype, sc0 = AP.setChar;
+    AP.setChar = function (cid) {
+      const had = this.m;
+      const r = sc0.call(this, cid);
+      if (this.m && this.m !== had && this.hub && this.hub.remote) { try { this.mergedN = avMerge(this.m); } catch (e) { console.warn('[SSK] avMerge', e); } }
+      return r;
+    };
+  }
 
   function hurtTest(b, hx, hy, r) {
     if (b.giant && b.giant.hurt) { const g = b.giant.hurt, gy = clamp(hy, b.y + g.y0, b.y + g.y1); return Math.hypot(hx - b.x, hy - gy) < r + g.r; }

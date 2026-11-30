@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Super Smash Kheys (prototype)
 // @namespace    smash-kheys
-// @version      1.0.1
+// @version      1.0.2
 // @description  Jeu de combat de plateforme avec les kheys du forum : versus, histoire, et mode en ligne (1v1, mêlée à 4, tournois, l'appart des kheys).
 // @match        https://www.jeuxvideo.com/forums/*
 // @require      https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js
@@ -8070,6 +8070,9 @@
         if (fr > 24 && f.grounded) { f.setLag(8, 'land'); f.move = null; return; }
         if (fr >= m.total) f.endSpecial(true);
       } };
+    // « C'EST TROP FACILE EN FAIT » : il range son carnet, bâille… et colle une baffe nonchalante qui envoie loin
+    set.ftilt = { total: 40, trail: [22, 27], tp: 'armR', hits: [H(23, 27, 1.1, 1.3, 0.65, 13, 38, 34, 98)],
+      pose: [[0, { armR: 0.4, armL: 0.2 }], [8, { armR: 0.2, armL: 2.3, head: -0.25, lean: -0.1 }], [18, { armR: -0.6, armL: 2.3, head: -0.25, lean: -0.15 }], [23, { armR: 1.7, armL: 0.6, lean: 0.35, head: 0.05 }], [28, { armR: 1.7, lean: 0.35 }], [40, SX_REST]] };
     // NI DIEU NI MAÎTRE : il croise les bras et renvoie le coup (contre)
     set.dspec = { total: 40, special: 'counter', hits: [],
       pose: [[0, { armR: 0.6 }], [4, { armR: 1.4, armL: 1.4, lean: -0.1, head: -0.15 }], [24, { armR: 1.4, armL: 1.4, lean: -0.1, head: -0.15 }], [40, SX_REST]] };
@@ -8427,7 +8430,7 @@
     { id: 'rara', name: 'RARATATOUILELE6', title: 'La cheffe en latex', specials: ['Ratatouille · légumes en cloche', 'Coup de poêle · ruée', 'Flambée · remontée', 'Couvercle · contre'], build: buildRara, moves: RARA_MOVES, pals: RARA_PALS, trailPart: 'armR',
       run: 1.04, stage: 'bureau',
       portrait: (m, bust) => { m.body.rotation.y = -0.8; m.armR.rotation.z = 1.4; m.armL.rotation.set(-0.35, 0, -0.42); m.head.rotation.z = 0.06; } },
-    { id: 'juan', name: 'JUANKHOYABORJA5', title: "Le poète anar au sourire", specials: ['Vers libres · lettres qui ondulent', 'Envolée lyrique · ruée', 'Tempête de cheveux blancs · remontée', 'Ni Dieu ni maître · contre'], build: buildJuan, moves: JUAN_MOVES, pals: JUAN_PALS, trailPart: 'armR',
+    { id: 'juan', name: 'JUANKHOYABORJA5', title: "Le poète anar au sourire", specials: ['Vers libres · lettres qui ondulent', 'Envolée lyrique · ruée', 'Tempête de cheveux blancs · remontée', 'Ni Dieu ni maître · contre', "Attaque avant · « C'est trop facile en fait » (grosse baffe nonchalante)"], build: buildJuan, moves: JUAN_MOVES, pals: JUAN_PALS, trailPart: 'armR',
       run: 0.95, stage: 'lune',
       portrait: (m, bust) => { m.body.rotation.y = -0.8; m.armR.rotation.z = 0.9; m.armL.rotation.z = 0.15; m.head.rotation.z = 0.1; } },
     { id: 'riz', name: 'BRIGADIERRIZ', title: "Le dandy au nœud pap'", specials: ['Poignée de riz · gerbe', 'Bol de riz · boomerang', 'Uppercut · remontée', 'Garde à vous ! · contre'], build: buildRiz, moves: RIZ_MOVES, pals: RIZ_PALS, trailPart: 'armR',
@@ -9021,7 +9024,7 @@
     setState(s) { this.state = s; this.frame = 0; }
     setLag(n, pose) { this.lag = n; this.lagPose = pose; this.setState('lag'); }
     mv() { return this.moves || this.def.moves; }
-    startMove(name, state) { this.move = this.mv()[name] || (name === 'dashatk' ? DASH_ATK : null); this.moveName = name; this.hitList.clear(); this.setState(state); if (this.game.mode === 'play') SFX.swing(/smash|spike|strong/.test(name) ? 1.6 : 1, /spec/.test(name)); }
+    startMove(name, state) { if (name === 'ftilt' && this.def && this.def.id === 'juan' && this.game && this.game.say) this.game.say(this, "C'est trop facile en fait", false, 75); this.move = this.mv()[name] || (name === 'dashatk' ? DASH_ATK : null); this.moveName = name; this.hitList.clear(); this.setState(state); if (this.game.mode === 'play') SFX.swing(/smash|spike|strong/.test(name) ? 1.6 : 1, /spec/.test(name)); }
 
     supported() {
       if (this.ground < 0) return this.x >= STAGE.L && this.x <= STAGE.R;
@@ -19305,7 +19308,7 @@
   //  fond d'écran) sont faites à la demande, puis gardées dans le navigateur (IndexedDB) pour les
   //  lancements suivants. Le cache change avec la version du script.
   // =====================================================================
-  const SSK_VER = '1.0.1';
+  const SSK_VER = '1.0.2';
   const ICACHE = { mem: new Map(), db: null, queue: new Map(), timer: 0, ready: false };
   function idbOpen() {
     return new Promise((res) => {
@@ -20054,11 +20057,11 @@
       ecoLoad() {
         const fallback = () => { let e = null; try { e = JSON.parse(localStorage.getItem('ssk-eco-v1') || 'null'); } catch (er) {} this.eco = e || { m: ECO_START, b: 0, it: {} }; };
         if (!NET.uid) { fallback(); return; }
-        NET.ref(this.ecoPath()).once('value').then((s) => {
-          const v = s.val();
-          if (v) { this.eco = { m: +v.m || 0, b: +v.b || 0, w: !!v.w, car: !!v.car, moto: !!v.moto, ap: !!v.ap, it: v.it || {}, n: +v.n || 0, ms: v.ms != null ? +v.ms : undefined, md: v.md != null ? +v.md : undefined, mc: v.mc != null ? +v.mc : undefined, pr: +v.pr || 0, rb: +v.rb || 0 }; return; }
+        NET.ref(this.ecoPath()).once('value').then(async (s) => {
+          const v = s.val() ? await gift30(NET.ref(this.ecoPath()), s.val()) : null;
+          if (v) { this.eco = { g30: !!v.g30, m: +v.m || 0, b: +v.b || 0, w: !!v.w, car: !!v.car, moto: !!v.moto, ap: !!v.ap, it: v.it || {}, n: +v.n || 0, ms: v.ms != null ? +v.ms : undefined, md: v.md != null ? +v.md : undefined, mc: v.mc != null ? +v.mc : undefined, pr: +v.pr || 0, rb: +v.rb || 0 }; return; }
           this.eco = { m: ECO_START, b: 0, it: {} };
-          NET.ref(this.ecoPath()).set({ m: ECO_START, b: 0, it: {} }).catch(() => {});
+          NET.ref(this.ecoPath()).set({ m: ECO_START, b: 0, it: {} }).then(() => gift30(NET.ref(this.ecoPath()), { m: ECO_START, b: 0, it: {} })).then((g) => { if (g && g.g30 && this.eco) { this.eco.m = g.m; this.eco.g30 = true; } }).catch(() => {});
         }).catch(fallback);
       },
       async payServer(amount) {
@@ -20077,7 +20080,7 @@
             if (Math.abs(age - 86400e3) < 4000) { await wait(4500); continue; }      // pile à la bascule des 24 h : on attend d'être du bon côté
             const newWin = age >= 86400e3;
             if (!newWin && (+v.mc || 0) >= 60) throw new Error('cap');
-            const body = { m: (+v.m || 0) + amount, b: v.b != null ? v.b : 0, w: v.w === true, car: v.car === true, moto: v.moto === true, ap: v.ap === true,
+            const body = { ...(v.g30 ? { g30: true } : {}), m: (+v.m || 0) + amount, b: v.b != null ? v.b : 0, w: v.w === true, car: v.car === true, moto: v.moto === true, ap: v.ap === true,
               it: e.it || {}, n: e.n || 0, pr: e.pr || 0, rb: e.rb || 0, ms: NET.TS(), md: newWin ? NET.TS() : v.md, mc: newWin ? 1 : (+v.mc || 0) + 1 };
             await r.set(body);
             const s2 = await r.once('value'); return s2.val();
@@ -20089,7 +20092,7 @@
         const e = this.eco; if (!e) return Promise.resolve();
         try { localStorage.setItem('ssk-eco-v1', JSON.stringify(e)); } catch (er) {}
         if (!NET.uid) return Promise.resolve();
-        const body = { m: e.m, b: claim ? NET.TS() : e.b, w: !!e.w, car: !!e.car, moto: !!e.moto, ap: !!e.ap, it: e.it || {}, n: e.n || 0, pr: e.pr || 0, rb: e.rb || 0 };
+        const body = { ...(e.g30 ? { g30: true } : {}), m: e.m, b: claim ? NET.TS() : e.b, w: !!e.w, car: !!e.car, moto: !!e.moto, ap: !!e.ap, it: e.it || {}, n: e.n || 0, pr: e.pr || 0, rb: e.rb || 0 };
         // champs des missions : recopiés tels quels, sauf quand on est payé (le serveur y met son heure)
         if (mis && mis.mission) { body.ms = NET.TS(); body.md = mis.newWin ? NET.TS() : e.md; body.mc = e.mc; }
         else { if (e.ms != null) body.ms = e.ms; if (e.md != null) body.md = e.md; if (e.mc != null) body.mc = e.mc; }
@@ -26284,6 +26287,34 @@
   const v93TauntNet = (game) => { const r = V93_TK[2], down = game.keys.has('KeyT') || game.keys.has('KeyU') || !!TOUCH.taunt, e = down && !r.d; r.d = down; return e; };
 
   // le menu n'est pas forcément connecté : on (re)lance la connexion au besoin
+  // =====================================================================
+  //  CADEAU DE FIN DE NNN : 2000 R$ pour chaque khey, une seule fois, du 30 novembre au 4 décembre
+  //  (les règles Firebase acceptent ce +2000 une seule fois grâce au drapeau g30)
+  // =====================================================================
+  const GIFT30 = { from: 1795993200000, to: 1796425200000, amount: 2000 };
+  async function gift30(r, v) {
+    try {
+      const now = NET.now ? NET.now() : Date.now();
+      if (!r || !v || v.g30 || now < GIFT30.from || now >= GIFT30.to) return v;
+      const nv = { ...v, m: (+v.m || 0) + GIFT30.amount, g30: true };
+      await r.set(nv);
+      try { const e = JSON.parse(localStorage.getItem('ssk-eco-v1') || 'null'); if (e) { e.m = nv.m; e.g30 = true; localStorage.setItem('ssk-eco-v1', JSON.stringify(e)); } } catch (er) {}
+      gift30Show();
+      return nv;
+    } catch (e) { return v; }
+  }
+  function gift30Show() {
+    try {
+      if (document.getElementById('sk-gift30')) return;
+      const el = document.createElement('div'); el.id = 'sk-gift30';
+      el.style.cssText = 'position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:2147483200;padding:18px 34px;border-radius:16px;background:linear-gradient(#c8102e,#7a0a10);border:4px solid #ffd23a;color:#fff;font:italic 900 26px "SSK Rodin","Arial Black",sans-serif;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6);pointer-events:none';
+      el.innerHTML = '<div style="color:#ffd23a;font-size:15px;letter-spacing:3px">CADEAU DE FIN DE NNN</div>+2000 R$<div style="font-size:14px;font-style:normal;margin-top:4px">Merci d\'avoir tenu jusqu\'au bout, khey.</div>';
+      (document.getElementById('sk-overlay') || document.body).appendChild(el);
+      if (typeof SFX !== 'undefined' && SFX.fanfare) SFX.fanfare();
+      setTimeout(() => el.remove(), 6000);
+    } catch (e) {}
+  }
+
   async function v93Net() {
     if (!NET.available() || (NET.uid && NET.connected)) return;
     try { await Promise.race([NET.start(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000))]); } catch (e) {}
@@ -26298,7 +26329,7 @@
       if (!NET.connected) throw new Error('offline');
       const r = NET.ref('eco/' + NET.uid); let s = await r.once('value');
       if (!s.exists()) { await r.set({ m: ECO_START, b: 0, it: {} }); s = await r.once('value'); }
-      return { v: s.val() || { m: 0, b: 0 }, r };
+      return { v: await gift30(r, s.val() || { m: 0, b: 0 }), r };
     },
     async money() { const { v } = await this.read(); return +v.m || 0; },
     async spend(p) {

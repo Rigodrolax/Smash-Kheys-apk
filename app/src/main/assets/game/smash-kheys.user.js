@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Super Smash Kheys (prototype)
 // @namespace    smash-kheys
-// @version      1.0.5
+// @version      1.0.6
 // @description  Jeu de combat de plateforme avec les kheys du forum : versus, histoire, et mode en ligne (1v1, mêlée à 4, tournois, l'appart des kheys).
 // @match        https://www.jeuxvideo.com/forums/*
 // @require      https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js
@@ -8076,6 +8076,8 @@
     // NI DIEU NI MAÎTRE : il croise les bras et renvoie le coup (contre)
     set.dspec = { total: 40, special: 'counter', hits: [],
       pose: [[0, { armR: 0.6 }], [4, { armR: 1.4, armL: 1.4, lean: -0.1, head: -0.15 }], [24, { armR: 1.4, armL: 1.4, lean: -0.1, head: -0.15 }], [40, SX_REST]] };
+    // la riposte du contre : il décroise les bras et envoie un revers (manquait : le contre faisait planter le combat)
+    set.cstrike = { total: 26, ll: 4, trail: [2, 9], tp: 'armR', hits: [], pose: [[0, { armR: 1.4, armL: 1.4, lean: -0.1 }], [4, { armR: 2.6, armL: 0.6, lean: -0.2 }], [9, { armR: 1.1, armL: 0.4, lean: 0.5 }], [14, { armR: 1.0, lean: 0.4 }], [26, SX_REST]] };
     return prepMoves(set);
   })();
 
@@ -8225,6 +8227,8 @@
     // MODÉRATION : un bouclier de cœurs ; le coup reçu est renvoyé (contre)
     set.dspec = { total: 40, special: 'counter', hits: [],
       pose: [[0, { armR: 0.6 }], [4, { armR: 2.0, armL: 2.0, head: 0.1 }], [24, { armR: 2.0, armL: 2.0 }], [40, SX_REST]] };
+    // la riposte du contre : un coup d'aile du bras (manquait : le contre faisait planter le combat)
+    set.cstrike = { total: 26, ll: 4, trail: [2, 9], tp: 'armR', hits: [], pose: [[0, { armR: 2.0, armL: 2.0 }], [4, { armR: 2.8, armL: 1.2, lean: -0.2 }], [9, { armR: 1.2, armL: 0.8, lean: 0.5 }], [14, { armR: 1.1, lean: 0.4 }], [26, SX_REST]] };
     return prepMoves(set);
   })();
 
@@ -19309,7 +19313,7 @@
   //  fond d'écran) sont faites à la demande, puis gardées dans le navigateur (IndexedDB) pour les
   //  lancements suivants. Le cache change avec la version du script.
   // =====================================================================
-  const SSK_VER = '1.0.5';
+  const SSK_VER = '1.0.6';
   const ICACHE = { mem: new Map(), db: null, queue: new Map(), timer: 0, ready: false };
   function idbOpen() {
     return new Promise((res) => {
